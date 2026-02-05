@@ -14,6 +14,8 @@
 #include "modules/rfid/emv_reader.hpp"
 #endif
 void RFIDMenu::optionsMenu() {
+    if (bruceConfig.usePcf8574) ioExpander.powerModule(bruceConfig.pcf8574_PN532_pin);
+
     options = {
 #if !defined(REMOVE_RFID_HW_INTERFACE)  // Remove Hardware interface menu due to lack of external GPIO
         {"Read tag",    [=]() { TagOMatic(); }                          },
@@ -63,6 +65,8 @@ void RFIDMenu::optionsMenu() {
     else if (bruceConfigPins.rfidModule == PN532_SPI_MODULE) txt += " (PN532-SPI)";
     else if (bruceConfigPins.rfidModule == RC522_SPI_MODULE) txt += " (RC522-SPI)";
     loopOptions(options, MENU_TYPE_SUBMENU, txt.c_str());
+
+    if (bruceConfig.usePcf8574) ioExpander.powerOffAllModules();
 }
 
 void RFIDMenu::configMenu() {

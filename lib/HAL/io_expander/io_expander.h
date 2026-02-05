@@ -110,7 +110,7 @@ public:
 
     void turnPinOnOff(int8_t pin, bool val) {
         if (!_started) return;
-        return pin >= 0 ? IO_EXP_CLASS::digitalWrite(pin, val) : delay(0);
+        return pin >= 0 ? IO_EXP_CLASS::digitalWrite(pin, val) : (void)0;
     }
 
     void setPinDirection(uint8_t pin, uint8_t mode) {
@@ -147,24 +147,68 @@ public:
     void disableGPIOInterrupts() {
         if (_started) interruptEnableGPIOWrapper(0x0000);
     }
+
+    // Power management for PCF8574 (stub for AW9523)
+    void powerModule(int8_t pin) {}
+    void powerOffAllModules() {}
 };
 
 #else
 #define IO_EXPANDER_ADDRESS 0
-// dummy class
+// class for PCF8574 or Dummy
 class io_expander {
 private:
-    /* data */
+    bool _started = false;
+    uint8_t _address;
+    TwoWire *_wire;
+    bool _isPcf = false;
+
 public:
     io_expander() {};
     ~io_expander() {};
-    void turnPinOnOff(int8_t pin, bool val) {};
-    bool init(uint8_t a, TwoWire *_w) { return false; };
+    void turnPinOnOff(int8_t pin, bool val) {
+        if (!_started || !_isPcf || pin < 0 || pin > 7) return;
+        // PCF8574 doesn't support individual pin control easily without tracking state.
+        // For this firmware's needs, we use powerModule() for exclusive control.
+    }
+    bool init(uint8_t a, TwoWire *_w) {
+        _address = a;
+        _wire = _w;
+        if (a == 0) {
+            _started = false;
+            _isPcf = false;
+            return false;
+        }
+        _wire->beginTransmission(_address);
+        if (_wire->endTransmission() == 0) {
+            _started = true;
+            _isPcf = true;
+            powerOffAllModules(); // Start with all modules OFF (Pins HIGH for P-MOSFET)
+            return true;
+        }
+        _started = false;
+        _isPcf = false;
+        return false;
+    }
     void setPinDirection(uint8_t pin, uint8_t mode) {}
     bool readPin(int8_t pin) { return false; }
     void button(int8_t pin) {}
     bool enableGPIOInterrupts() { return false; }
     void disableGPIOInterrupts() {}
+
+    // Exclusive power control for PCF8574: LOW = ON (P-channel MOSFET), HIGH = OFF
+    void powerModule(int8_t pin) {
+        if (!_started || !_isPcf) return;
+        uint8_t data = 0xFF; // All HIGH (OFF)
+        if (pin >= 0 && pin <= 7) {
+            data &= ~(1 << pin); // Set selected pin LOW (ON)
+        }
+        _wire->beginTransmission(_address);
+        _wire->write(data);
+        _wire->endTransmission();
+    }
+
+    void powerOffAllModules() { powerModule(-1); }
 };
 
 #endif // #ifdef IO_EXPANDER_AW9523

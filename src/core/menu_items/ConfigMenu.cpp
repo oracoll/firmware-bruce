@@ -192,6 +192,7 @@ void ConfigMenu::advancedMenu() {
             {"Toggle BLE API", [this]() { enableBLEAPI(); }       },
             {"BadUSB/BLE",     [this]() { setBadUSBBLEMenu(); }   },
 #endif
+            {"Pin Extender",   [this]() { setPcf8574Menu(); }     },
             {"Network Creds",  [this]() { setNetworkCredsMenu(); }},
             {"Factory Reset",
                                       []() {

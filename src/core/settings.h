@@ -105,6 +105,8 @@ void setTheme();
 
 void setMacAddressMenu();
 
+void setPcf8574Menu();
+
 #if !defined(LITE_VERSION)
 void enableBLEAPI();
 

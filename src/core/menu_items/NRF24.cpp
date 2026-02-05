@@ -6,6 +6,8 @@
 #include "modules/NRF24/nrf_spectrum.h"
 
 void NRF24Menu::optionsMenu() {
+    if (bruceConfig.usePcf8574) ioExpander.powerModule(bruceConfig.pcf8574_NRF24_pin);
+
     options.clear();
     options.push_back({"Information", nrf_info});
 
@@ -30,6 +32,8 @@ void NRF24Menu::optionsMenu() {
     addOptionToMainMenu();
 
     loopOptions(options, MENU_TYPE_SUBMENU, "NRF24");
+
+    if (bruceConfig.usePcf8574) ioExpander.powerOffAllModules();
 }
 
 void NRF24Menu::configMenu() {

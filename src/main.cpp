@@ -190,9 +190,6 @@ void setup_gpio() {
     // init setup from /ports/*/interface.h
     _setup_gpio();
 
-    // Smoochiee v2 uses a AW9325 tro control GPS, MIC, Vibro and CC1101 RX/TX powerlines
-    ioExpander.init(IO_EXPANDER_ADDRESS, &Wire);
-
 #if TFT_MOSI > 0
     if (bruceConfigPins.CC1101_bus.mosi == (gpio_num_t)TFT_MOSI)
         initCC1101once(&tft.getSPIinstance()); // (T_EMBED), CORE2 and others
@@ -444,6 +441,14 @@ void setup() {
     tft.begin();
 #endif
     begin_storage();
+
+    // Initialize IO Expander after config is loaded
+    if (bruceConfig.usePcf8574) {
+        ioExpander.init(bruceConfig.pcf8574Address, &Wire);
+    } else {
+        ioExpander.init(IO_EXPANDER_ADDRESS, &Wire);
+    }
+
     begin_tft();
     init_clock();
     init_led();

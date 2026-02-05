@@ -1629,6 +1629,45 @@ void setTheme() {
 
         bruceConfig.saveFile();
     }
+
+/*********************************************************************
+**  Function: setPcf8574Menu
+**  Handles Menu to configure PCF8574 Pin Extender
+**********************************************************************/
+void setPcf8574Menu() {
+    while (1) {
+        options = {
+            {String("Enable: ") + (bruceConfig.usePcf8574 ? "ON" : "OFF"),
+             [=]() { bruceConfig.setPcf8574Use(!bruceConfig.usePcf8574); }},
+            {String("Address: 0x") + String(bruceConfig.pcf8574Address, HEX),
+             [=]() {
+                 String addrStr = hex_keyboard(String(bruceConfig.pcf8574Address, HEX), 2, "Address (HEX):");
+                 if (addrStr != "\x1B") {
+                     bruceConfig.setPcf8574Address((uint8_t)strtoul(addrStr.c_str(), NULL, 16));
+                 }
+             }},
+            {String("CC1101 Pin: ") + String(bruceConfig.pcf8574_CC1101_pin),
+             [=]() {
+                 String pinStr = num_keyboard(String(bruceConfig.pcf8574_CC1101_pin), 1, "CC1101 Pin (0-7):");
+                 if (pinStr != "\x1B") bruceConfig.setPcf8574CC1101Pin(pinStr.toInt());
+             }},
+            {String("NRF24 Pin: ") + String(bruceConfig.pcf8574_NRF24_pin),
+             [=]() {
+                 String pinStr = num_keyboard(String(bruceConfig.pcf8574_NRF24_pin), 1, "NRF24 Pin (0-7):");
+                 if (pinStr != "\x1B") bruceConfig.setPcf8574NRF24Pin(pinStr.toInt());
+             }},
+            {String("PN532 Pin: ") + String(bruceConfig.pcf8574_PN532_pin),
+             [=]() {
+                 String pinStr = num_keyboard(String(bruceConfig.pcf8574_PN532_pin), 1, "PN532 Pin (0-7):");
+                 if (pinStr != "\x1B") bruceConfig.setPcf8574PN532Pin(pinStr.toInt());
+             }},
+            {"Back", []() {}}
+        };
+        addOptionToMainMenu();
+        int selected = loopOptions(options, MENU_TYPE_SUBMENU, "PCF8574 Config");
+        if (selected == -1 || selected == options.size() - 1) return;
+    }
+}
 }
 #if !defined(LITE_VERSION)
 BLE_API bleApi;

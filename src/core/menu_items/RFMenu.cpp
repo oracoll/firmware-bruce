@@ -12,6 +12,8 @@
 #include "modules/rf/rf_waterfall.h"
 
 void RFMenu::optionsMenu() {
+    if (bruceConfig.usePcf8574) ioExpander.powerModule(bruceConfig.pcf8574_CC1101_pin);
+
     options = {
         {"Scan/copy",       [=]() { RFScan(); }       },
 #if !defined(LITE_VERSION)
@@ -40,6 +42,8 @@ void RFMenu::optionsMenu() {
     else txt += " Tx: " + String(bruceConfigPins.rfTx) + " Rx: " + String(bruceConfigPins.rfRx);
 
     loopOptions(options, MENU_TYPE_SUBMENU, txt.c_str());
+
+    if (bruceConfig.usePcf8574) ioExpander.powerOffAllModules();
 }
 
 void RFMenu::configMenu() {
