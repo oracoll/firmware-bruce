@@ -68,6 +68,12 @@ JsonDocument BruceConfig::toJson() const {
     setting["badUSBBLEKeyDelay"] = badUSBBLEKeyDelay;
     setting["badUSBBLEShowOutput"] = badUSBBLEShowOutput;
 
+    setting["usePcf8574"] = usePcf8574;
+    setting["pcf8574Address"] = pcf8574Address;
+    setting["pcf8574_CC1101_pin"] = pcf8574_CC1101_pin;
+    setting["pcf8574_NRF24_pin"] = pcf8574_NRF24_pin;
+    setting["pcf8574_PN532_pin"] = pcf8574_PN532_pin;
+
     JsonArray dm = setting["disabledMenus"].to<JsonArray>();
     for (int i = 0; i < disabledMenus.size(); i++) { dm.add(disabledMenus[i]); }
 
@@ -379,6 +385,22 @@ void BruceConfig::fromFile(bool checkFS) {
     } else {
         count++;
         log_e("Fail");
+    }
+
+    if (!setting["usePcf8574"].isNull()) {
+        usePcf8574 = setting["usePcf8574"].as<bool>();
+    }
+    if (!setting["pcf8574Address"].isNull()) {
+        pcf8574Address = setting["pcf8574Address"].as<uint8_t>();
+    }
+    if (!setting["pcf8574_CC1101_pin"].isNull()) {
+        pcf8574_CC1101_pin = setting["pcf8574_CC1101_pin"].as<int>();
+    }
+    if (!setting["pcf8574_NRF24_pin"].isNull()) {
+        pcf8574_NRF24_pin = setting["pcf8574_NRF24_pin"].as<int>();
+    }
+    if (!setting["pcf8574_PN532_pin"].isNull()) {
+        pcf8574_PN532_pin = setting["pcf8574_PN532_pin"].as<int>();
     }
 
     if (!setting["disabledMenus"].isNull()) {
@@ -832,4 +854,29 @@ bool BruceConfig::isValidWebUISession(const String &token) {
 
     saveFile();
     return true;
+}
+
+void BruceConfig::setPcf8574Use(bool value) {
+    usePcf8574 = value;
+    saveFile();
+}
+
+void BruceConfig::setPcf8574Address(uint8_t value) {
+    pcf8574Address = value;
+    saveFile();
+}
+
+void BruceConfig::setPcf8574CC1101Pin(int value) {
+    pcf8574_CC1101_pin = value;
+    saveFile();
+}
+
+void BruceConfig::setPcf8574NRF24Pin(int value) {
+    pcf8574_NRF24_pin = value;
+    saveFile();
+}
+
+void BruceConfig::setPcf8574PN532Pin(int value) {
+    pcf8574_PN532_pin = value;
+    saveFile();
 }

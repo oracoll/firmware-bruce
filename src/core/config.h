@@ -89,6 +89,13 @@ public:
 
     std::vector<String> disabledMenus = {};
 
+    // PCF8574 Pin Extender
+    bool usePcf8574 = false;
+    uint8_t pcf8574Address = 0x20;
+    int pcf8574_CC1101_pin = 0;
+    int pcf8574_NRF24_pin = 1;
+    int pcf8574_PN532_pin = 2;
+
     std::vector<QrCodeEntry> qrCodes = {
         {"Bruce AP",   "WIFI:T:WPA;S:BruceNet;P:brucenet;;"},
         {"Bruce Wiki", "https://github.com/pr3y/Bruce/wiki"},
@@ -185,6 +192,13 @@ public:
     void setBadUSBBLEShowOutput(bool value);
     void addDisabledMenu(String value);
     // TODO: removeDisabledMenu(String value);
+
+    // PCF8574 Pin Extender
+    void setPcf8574Use(bool value);
+    void setPcf8574Address(uint8_t value);
+    void setPcf8574CC1101Pin(int value);
+    void setPcf8574NRF24Pin(int value);
+    void setPcf8574PN532Pin(int value);
 
     void addWebUISession(const String &token);
     void removeWebUISession(const String &token);
