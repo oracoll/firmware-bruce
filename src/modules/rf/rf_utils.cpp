@@ -86,6 +86,14 @@ bool initRfModule(String mode, float frequency) {
     // use default frequency if no one is passed
     if (!frequency) frequency = bruceConfigPins.rfFreq;
 
+#ifdef BRUCE_DUAL_ESP32
+    if (bruceConfigPins.rfModule == CC1101_SPI_MODULE) {
+        hal_cc1101_init(frequency);
+        if (mode == "rx") hal_cc1101_rx_start(frequency);
+        return true;
+    }
+#endif
+
     if (bruceConfigPins.rfModule == CC1101_SPI_MODULE) { // CC1101 in use
         if (bruceConfigPins.CC1101_bus.mosi == (gpio_num_t)TFT_MOSI &&
             bruceConfigPins.CC1101_bus.mosi != GPIO_NUM_NC) { // (T_EMBED), CORE2 and others
@@ -209,6 +217,12 @@ bool initRfModule(String mode, float frequency) {
 }
 
 void deinitRfModule() {
+#ifdef BRUCE_DUAL_ESP32
+    if (bruceConfigPins.rfModule == CC1101_SPI_MODULE) {
+        hal_cc1101_rx_stop();
+        return;
+    }
+#endif
     if (bruceConfigPins.rfModule == CC1101_SPI_MODULE) {
         if (cc1101_spi_ready) {
             ELECHOUSE_cc1101.setSidle();
@@ -245,6 +259,12 @@ void setMHZ(float frequency) {
         frequency = 433.92;
         Serial.println("Frequency out of band");
     }
+#ifdef BRUCE_DUAL_ESP32
+    if (bruceConfigPins.rfModule == CC1101_SPI_MODULE) {
+        hal_cc1101_init(frequency);
+        return;
+    }
+#endif
     if (bruceConfigPins.rfModule == CC1101_SPI_MODULE) {
 #if defined(T_EMBED)
         static uint8_t antenna =

@@ -324,6 +324,10 @@ void sendRfCommand(struct RfCodes rfcode, bool hideDefaultUI) {
 }
 
 void RCSwitch_send(uint64_t data, unsigned int bits, int pulse, int protocol, int repeat) {
+#ifdef BRUCE_DUAL_ESP32
+    hal_rf433_tx(bruceConfigPins.rfFreq, data, bits, pulse, protocol, repeat);
+    return;
+#endif
     // derived from
     // https://github.com/LSatan/SmartRC-CC1101-Driver-Lib/blob/master/examples/Rc-Switch%20examples%20cc1101/SendDemo_cc1101/SendDemo_cc1101.ino
 
@@ -390,6 +394,12 @@ void RCSwitch_RAW_Bit_send(RfCodes data) {
 }
 
 void RCSwitch_RAW_send(int *ptrtransmittimings) {
+#ifdef BRUCE_DUAL_ESP32
+    int len = 0;
+    while(ptrtransmittimings[len]) len++;
+    hal_rf433_tx_raw(bruceConfigPins.rfFreq, ptrtransmittimings, len);
+    return;
+#endif
     int nTransmitterPin = bruceConfigPins.rfTx;
     if (bruceConfigPins.rfModule == CC1101_SPI_MODULE) { nTransmitterPin = bruceConfigPins.CC1101_bus.io0; }
 
