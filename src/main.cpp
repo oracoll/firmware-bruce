@@ -156,6 +156,15 @@ volatile int tftHeight = VECTOR_DISPLAY_DEFAULT_WIDTH;
 #include "modules/rf/rf_utils.h"                 // for initCC1101once
 #include <Wire.h>
 
+#ifdef BRUCE_DUAL_ESP32
+#include "hal/hal_uart.h"
+#include "hal/hal_radio.h"
+#include "hal/hal_ir.h"
+#include "hal/hal_rf433.h"
+#include "hal/hal_gps.h"
+#include "hal/hal_pn532.h"
+#endif
+
 /*********************************************************************
  **  Function: begin_storage
  **  Config LittleFS and SD storage
@@ -451,6 +460,10 @@ void setup() {
     options.reserve(20); // preallocate some options space to avoid fragmentation
 
     // Set WiFi country to avoid warnings and ensure max power
+#ifdef BRUCE_DUAL_ESP32
+    hal_uart_init();
+#endif
+
     const wifi_country_t country = {
         .cc = "US",
         .schan = 1,

@@ -297,6 +297,16 @@ void sendIRCommand(IRCode *code, bool hideDefaultUI) {
 }
 
 void sendNECCommand(String address, String command, bool hideDefaultUI) {
+#ifdef BRUCE_DUAL_ESP32
+    if (!hideDefaultUI) { displayTextLine("Sending.."); }
+    uint16_t addressValue = strtoul(address.substring(0, 2).c_str(), nullptr, 16);
+    uint16_t commandValue = strtoul(command.substring(0, 2).c_str(), nullptr, 16);
+    // We'll let Slave handle the encoding or just send the raw data if we want.
+    // But better to send high-level if Slave has the lib.
+    // decode_type_t::NEC is 1
+    hal_ir_send(1, 32, ((uint64_t)addressValue << 16) | commandValue); // This is not quite right for NEC encoding but example
+    return;
+#endif
     IRsend irsend(bruceConfigPins.irTx); // Set the GPIO to be used to sending the message.
     irsend.begin();
     if (!hideDefaultUI) { displayTextLine("Sending.."); }

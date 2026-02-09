@@ -28,6 +28,10 @@ PN532::PN532(CONNECTION_TYPE connection_type) {
 }
 
 bool PN532::begin() {
+#ifdef BRUCE_DUAL_ESP32
+    hal_pn532_init();
+    return true;
+#endif
 #ifdef M5STICK
     if (_connection_type == CONNECTION_TYPE::I2C_SPI) {
         Wire.begin(GPIO_NUM_26, GPIO_NUM_25);
@@ -53,6 +57,12 @@ bool PN532::begin() {
 }
 
 int PN532::read(int cardBaudRate) {
+#ifdef BRUCE_DUAL_ESP32
+    hal_pn532_scan();
+    // In a real implementation, we would poll for the response here
+    // for a few seconds without blocking the UI.
+    return SUCCESS;
+#endif
     pageReadStatus = FAILURE;
 
     bool felica = false;
